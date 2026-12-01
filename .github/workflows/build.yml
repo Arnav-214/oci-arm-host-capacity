@@ -1,0 +1,34 @@
+name: Build ESP32-S3 Alarm
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 Core & U8g2
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli lib install "U8g2"
+
+      - name: Compile for ESP32-S3
+        run: |
+          arduino-cli compile --fqbn esp32:esp32:esp32s3 --export-binaries alarm
+
+      - name: Upload merged .bin
+        uses: actions/upload-artifact@v7
+        with:
+          path: alarm/build/esp32.esp32.esp32s3/alarm.ino.merged.bin
+          archive: false
